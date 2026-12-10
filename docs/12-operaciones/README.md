@@ -28,4 +28,27 @@ Tareas del día a día. Este tema crece con cada fase.
 5. Restaurar desde copia (fase 4)
 6. Guía de diagnóstico: de "no funciona" a la causa
 
+## Lo que enseña un clúster de producción
+
+El índice de arriba se prepara con un caso real, de un clúster kubeadm baremetal con Cilium sin
+kube-proxy y Longhorn, en el
+[caso 0001 de platform-casebook](https://github.com/teo-devops/platform-casebook/blob/main/docs/cases/0001-scale-in-and-cp-only-upgrade/README.md). Tres
+ideas sirven tal cual aquí:
+
+- **Primero se mueven los datos, después los pods.** Con Longhorn (tema 08), antes de `kubectl drain`
+  hay que evacuar las réplicas del nodo y esperar a que queden en cero. Si drenas primero, los
+  volúmenes se quedan con una copia hasta que se reconstruyen
+  ([runbook](https://github.com/teo-devops/platform-casebook/blob/main/docs/runbooks/k8s-scale-in-replicated-storage.md)).
+- **Desfase de versiones.** El kubelet puede ir hasta tres versiones menores por detrás del
+  apiserver. K3s actualiza server y agents juntos, así que aquí no hace falta usarlo, pero explica
+  por qué el orden es server primero.
+- **Lo que quitaste a propósito puede volver.** En kubeadm ≥1.32, `upgrade apply` reinstala
+  kube-proxy aunque Cilium lo sustituya. En K3s, kube-proxy va dentro del propio binario y se apaga con
+  `disable-kube-proxy: true` en su configuración (tema 06). Después de cada actualización, en cada
+  nodo, `sudo iptables-save | grep -c KUBE-SVC` tiene que dar `0`. El
+  [laboratorio en kind](https://github.com/teo-devops/platform-casebook/blob/main/docs/labs/kubeadm-cp-only-upgrade.md) lo reproduce en 15 minutos.
+
+Para las actualizaciones automáticas de K3s, el estándar es el **system-upgrade-controller** de
+Rancher: planes declarativos que se pueden gestionar con Flux, con `concurrency: 1` y drain por nodo.
+
 Anterior tema: [11 · Service mesh](../11-service-mesh/README.md) · Volver al [inicio](../README.md)
