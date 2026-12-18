@@ -1,0 +1,9 @@
+# Actions por SHA (Dependabot actualiza SHA y comentario) y charts/imágenes de Flux.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 14}
+    groups:
+      actions: {patterns: ["*"]}
