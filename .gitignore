@@ -16,7 +16,7 @@ kubeconfig
 .terraform/
 *.tfstate
 *.tfstate.*
-.terraform.lock.hcl
+# .terraform.lock.hcl SÍ se versiona: fija los hashes de los providers.
 
 # Ansible
 *.retry
